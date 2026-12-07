@@ -6,7 +6,7 @@ from gixy.core import builtin_variables as builtins
 from gixy.core.config import Config
 from gixy.core.context import get_context, pop_context, purge_context, push_context
 from gixy.core.plugins_manager import PluginsManager
-from gixy.core.regexp import Regexp
+from gixy.core.regexp import Regexp, RegexpParseError
 from gixy.core.variable import Variable
 from gixy.core.variable_catalog import load_variable_catalog
 from gixy.directives.block import GeoBlock, Geoip2Block, MapBlock, SetByLuaBlock
@@ -47,6 +47,7 @@ class Manager:
     def audit(self, file_path, file_data, is_stdin=False):
         LOG.debug(f"Audit config file: {file_path}")
         self._declaration_overrides = {}
+        self.auditor.skipped_regexes = []
         purge_context()
         catalog = load_variable_catalog(
             self.config.vars_dirs, self.config.load_default_vars
@@ -75,6 +76,15 @@ class Manager:
         for plugin in self.auditor.plugins:
             if plugin.issues:
                 yield plugin
+
+    @property
+    def skipped_regexes(self):
+        """Regexes the checks skipped because Gixy cannot parse them.
+
+        Returns:
+            list: ``regex_skipped`` warning dicts in audit order.
+        """
+        return self.auditor.skipped_regexes
 
     @property
     def stats(self):
@@ -212,7 +222,7 @@ class Manager:
                 isinstance(directive, SCOPE_STATIC_SET_DIRECTIVES + (RootDirective,))
                 and directive.provide_variables
             ):
-                for var in directive.variables:
+                for var in self._directive_variables(directive):
                     context.add_var(var.name, self._selected_variable(directive, var))
             elif directive.is_block and not directive.self_context:
                 # Register vars the block itself provides (e.g. IfBlock regex
@@ -222,7 +232,7 @@ class Manager:
                 # _update_variables; safe to re-run there because add_var
                 # overwrites with the same Variable.
                 if directive.provide_variables:
-                    for var in directive.variables:
+                    for var in self._directive_variables(directive):
                         if var.name == 0:
                             context.clear_index_vars()
                         context.add_var(
@@ -236,11 +246,33 @@ class Manager:
             return
 
         context = get_context()
-        for var in directive.variables:
+        for var in self._directive_variables(directive):
             if var.name == 0 and not isinstance(directive, MapDirective):
                 # All regexps must clean indexed variables
                 context.clear_index_vars()
             context.add_var(var.name, self._selected_variable(directive, var))
+
+    def _directive_variables(self, directive):
+        """Return the variables a directive provides, minus unparseable regexes.
+
+        A regex Gixy cannot parse provides no captures, so the directive's
+        variables are skipped and the audit continues.
+
+        Args:
+            directive (gixy.directives.directive.Directive): Directive that
+                provides variables.
+
+        Returns:
+            list: Provided variables, empty when its regex cannot be parsed.
+        """
+        try:
+            return directive.variables
+        except RegexpParseError as e:
+            self.auditor.skip_regex(directive, e)
+            if not isinstance(directive, MapDirective):
+                # A regex that ran still resets the numbered captures.
+                get_context().clear_index_vars()
+            return []
 
     def __enter__(self):
         return self

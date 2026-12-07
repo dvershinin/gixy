@@ -10,6 +10,7 @@ class BaseFormatter:
         self.reports = {}
         self.stats = dict.fromkeys(gixy.severity.ALL, 0)
         self.failures = []
+        self.warnings = []
 
     def format_reports(self, reports, stats):
         raise NotImplementedError("Formatter must override format_reports function")
@@ -29,6 +30,7 @@ class BaseFormatter:
             self.stats[severity] += manager.stats[severity]
 
         self.reports[path] = []
+        self.warnings.extend(manager.skipped_regexes)
         for result in manager.results:
             report = self._prepare_result(
                 manager.root,

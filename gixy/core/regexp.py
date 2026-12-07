@@ -34,6 +34,21 @@ def _build_reverse_list(original):
 
 FIX_NAMED_GROUPS_RE = re.compile(r"(?<!\\)\(\?[<'](\w+)[>']")
 
+
+class RegexpParseError(sre_parse.error):
+    """A regex that Gixy's parser cannot model.
+
+    Attributes:
+        regex (str): Source of the regex.
+        reason (str): Parser message.
+    """
+
+    def __init__(self, regex, reason):
+        super().__init__(reason)
+        self.regex = regex
+        self.reason = reason
+
+
 CATEGORIES = {
     # Note: ASCII-only character classes. While NGINX configs can contain unicode
     # strings, NGINX's PCRE regex engine typically uses ASCII semantics for \w, \d, \s
@@ -1072,8 +1087,8 @@ class Regexp:
                 FIX_NAMED_GROUPS_RE.sub("(?P<\\1>", self.source)
             )
         except sre_parse.error as e:
-            LOG.fatal("Failed to parse regex: %s (%s)", self.source, str(e))
-            raise e
+            LOG.debug("Failed to parse regex: %s (%s)", self.source, str(e))
+            raise RegexpParseError(self.source, str(e)) from e
 
         return self._parsed
 

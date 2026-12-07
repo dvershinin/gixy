@@ -166,7 +166,8 @@ gixy --format json_report /etc/nginx/nginx.conf
     "message": "unexpected end of file, expecting \"}\" in /etc/nginx/nginx.conf:12 (line:12, col:1)",
     "path": "/etc/nginx/nginx.conf"
   },
-  "issues": []
+  "issues": [],
+  "warnings": []
 }
 ```
 
@@ -178,6 +179,12 @@ gixy --format json_report /etc/nginx/nginx.conf
 
 Treat `issues` as a result only when `status` is `analysed`. The entries of
 `issues` are the same objects `--format json` prints.
+
+`warnings` lists the limits of an analysis that still completed. An entry with
+`kind` `regex_skipped` names a regex that NGINX accepts but Gixy cannot model
+(`regex`, `directive`, `file`, `line`); the checks that need that regex skipped
+it, and every other check ran. An `analysed` report with an empty `warnings`
+list was fully analysed.
 
 ### Python API
 

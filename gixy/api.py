@@ -39,13 +39,18 @@ class AnalysisResult:
             unless ``status`` is ``analysed``.
         error (dict or None): ``{"kind": ..., "message": ...}`` when the
             configuration was not analysed.
+        warnings (list): Non-fatal limits of an analysis, such as
+            ``{"kind": "regex_skipped", ...}`` for each regex Gixy could not
+            parse, which the checks that need it skipped. Empty when the
+            configuration was fully analysed.
         gixy_version (str): Version of the Gixy that produced the result.
     """
 
-    def __init__(self, status, issues=None, error=None):
+    def __init__(self, status, issues=None, error=None, warnings=None):
         self.status = status
         self.issues = issues if issues is not None else []
         self.error = error
+        self.warnings = warnings if warnings is not None else []
         self.gixy_version = gixy.version
 
     @property
@@ -64,6 +69,7 @@ class AnalysisResult:
             "status": self.status,
             "error": self.error,
             "issues": self.issues,
+            "warnings": self.warnings,
         }
 
 
@@ -148,12 +154,13 @@ def analyze_with_config(content, config, filename="<stdin>"):
             formatter = JsonFormatter()
             formatter.feed(filename, manager)
             issues = issue_entries(formatter.reports)
+            warnings = manager.skipped_regexes
     except InvalidConfiguration as e:
         return _not_analysed(e)
     except Exception as e:
         LOG.error("Analysis failed: %s", e, exc_info=True)
         return _not_analysed(e)
-    return AnalysisResult(ANALYSED, issues=issues)
+    return AnalysisResult(ANALYSED, issues=issues, warnings=warnings)
 
 
 def _not_analysed(error):

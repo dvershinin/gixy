@@ -23,6 +23,7 @@ def test_clean_config_is_analysed_without_issues():
         "status": "analysed",
         "error": None,
         "issues": [],
+        "warnings": [],
     }
 
 
@@ -119,3 +120,37 @@ def test_prepared_config_is_honoured():
     config = Config(skips=["alias_traversal"], allow_includes=False)
     assert analyze_with_config(FINDING, config).issues == []
     assert analyze_with_config(UNTERMINATED, config).status == "rejected"
+
+
+# nginx accepts this PCRE conditional; Gixy's parser does not model DEFINE.
+UNPARSEABLE_REGEX = (
+    "http { server { listen 80; server_tokens off;"
+    ' location ~ "^/(?(DEFINE)(?<y>a))(?&y)$" { return 200; }'
+    " location /x { alias /srv/; } } }"
+)
+
+
+def test_unparseable_regex_is_skipped_and_other_checks_run():
+    result = analyze(UNPARSEABLE_REGEX, filename="site.conf")
+    assert result.status == "analysed"
+    assert [issue["plugin"] for issue in result.issues] == ["alias_traversal"]
+    (warning,) = result.warnings
+    assert warning["kind"] == "regex_skipped"
+    assert warning["regex"] == "^/(?(DEFINE)(?<y>a))(?&y)$"
+    assert warning["directive"] == "location"
+    assert warning["line"] == 1
+    assert result.as_dict()["warnings"] == [warning]
+    json.dumps(result.as_dict())
+
+
+def test_pcre_only_regexes_are_analysed_without_warnings():
+    for regex in (r"^/\Q(a\E$", "^/(?|a|b)$", "^/(?<x>a)(?P>x)$", "^/(a(?R)?)$"):
+        config = (
+            "http { server { listen 80; server_tokens off;"
+            f' location ~ "{regex}" {{ return 200; }}'
+            " location /x { alias /srv/; } } }"
+        )
+        result = analyze(config)
+        assert result.status == "analysed", regex
+        assert result.warnings == [], regex
+        assert "alias_traversal" in [issue["plugin"] for issue in result.issues]

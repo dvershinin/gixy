@@ -71,13 +71,16 @@ class Pattern:
         self.groups = 1
         self.groupdict = {}
         self.lookbehind = 0
+        # PCRE subroutine calls are approximated, so their structure is unknown.
+        self.has_subroutine_calls = False
 
     def opengroup(self, name=None):
         gid = self.groups
         self.groups = gid + 1
         if name is not None:
             ogid = self.groupdict.get(name, None)
-            if ogid is not None:
+            # A branch reset group may name the same number in each alternative.
+            if ogid is not None and ogid != gid:
                 raise error(
                     (
                         "redefinition of group name %s as group %d; "
@@ -386,6 +389,82 @@ def _parse_sub_cond(source, state, condgroup):
     return subpattern
 
 
+def _skip_subroutine_name(source, terminator):
+    name = ""
+    while 1:
+        char = source.get()
+        if char is None:
+            raise error("unterminated name")
+        if char == terminator:
+            break
+        name = name + char
+    if not name:
+        raise error("missing group name")
+    if not isname(name):
+        raise error("bad character in group name %r" % name)
+
+
+def _subroutine_call(state):
+    # A PCRE subroutine call or recursion matches what another group matches.
+    # The group may be recursive or defined later, so approximate it as any text.
+    # Wrapping it in a group lets a quantifier follow, as in (?R)?.
+    state.has_subroutine_calls = True
+    return SUBPATTERN, (None, _parse(Tokenizer(r"[\s\S]*"), state))
+
+
+def _parse_branch_reset(source, state):
+    # PCRE (?|a|b): every alternative numbers its capture groups from the same
+    # start, and the group count afterwards is the largest any alternative used.
+    start = end = state.groups
+    items = []
+    while 1:
+        state.groups = start
+        items.append(_parse(source, state))
+        end = max(end, state.groups)
+        if not source.match("|"):
+            break
+    if not source.match(")"):
+        raise error("unbalanced parenthesis")
+    state.groups = end
+    if len(items) == 1:
+        return items[0]
+    subpattern = SubPattern(state)
+    subpattern.append((BRANCH, (None, items)))
+    return subpattern
+
+
+def _expand_literal_quotes(pattern):
+    # PCRE \Q...\E quotes everything between them as literal text; a missing
+    # \E quotes to the end and a stray \E is ignored. Rewrite the quoted text
+    # as escaped characters, which Python's syntax already understands.
+    if "\\Q" not in pattern and "\\E" not in pattern:
+        return pattern
+    result = []
+    i = 0
+    quoted = False
+    while i < len(pattern):
+        char = pattern[i]
+        if quoted:
+            if pattern.startswith("\\E", i):
+                quoted = False
+                i += 2
+                continue
+            result.append(char if char.isalnum() else "\\" + char)
+            i += 1
+            continue
+        if char == "\\" and i + 1 < len(pattern):
+            escaped = pattern[i + 1]
+            if escaped == "Q":
+                quoted = True
+            elif escaped != "E":
+                result.append(pattern[i : i + 2])
+            i += 2
+            continue
+        result.append(char)
+        i += 1
+    return "".join(result)
+
+
 _PATTERNENDERS = set("|)")
 _ASSERTCHARS = set("=!<")
 _LOOKBEHINDASSERTCHARS = set("=!")
@@ -602,6 +681,11 @@ def _parse(source, state):
                             )
                         subpatternappend((GROUPREF, gid))
                         continue
+                    elif sourcematch(">"):
+                        # PCRE subroutine call by name: (?P>name)
+                        _skip_subroutine_name(source, ")")
+                        subpatternappend(_subroutine_call(state))
+                        continue
                     else:
                         char = sourceget()
                         if char is None:
@@ -610,6 +694,34 @@ def _parse(source, state):
                 elif sourcematch(":"):
                     # non-capturing group
                     group = 2
+                elif sourcematch("|"):
+                    # PCRE branch reset: each alternative numbers its groups
+                    # from the same start
+                    subpatternappend(
+                        (SUBPATTERN, (None, _parse_branch_reset(source, state)))
+                    )
+                    continue
+                elif sourcematch("&"):
+                    # PCRE subroutine call by name: (?&name)
+                    _skip_subroutine_name(source, ")")
+                    subpatternappend(_subroutine_call(state))
+                    continue
+                elif (
+                    source.next == "R"
+                    or source.next in DIGITS
+                    or (
+                        source.next in "+-"
+                        and source.string[source.index : source.index + 1] in DIGITS
+                    )
+                ):
+                    # PCRE recursion or subroutine call by number: (?R), (?1), (?-1), (?+1)
+                    ref = sourceget()
+                    while source.next in DIGITS:
+                        ref = ref + sourceget()
+                    if not sourcematch(")"):
+                        raise error("unbalanced parenthesis")
+                    subpatternappend(_subroutine_call(state))
+                    continue
                 elif sourcematch("#"):
                     # comment
                     while 1:
@@ -671,10 +783,16 @@ def _parse(source, state):
                         )
                 else:
                     # flags
-                    if not source.next in FLAGS:
+                    if not source.next in FLAGS and source.next != "-":
                         raise error("unexpected end of pattern")
                     while source.next in FLAGS:
                         state.flags = state.flags | FLAGS[sourceget()]
+                    if sourcematch("-"):
+                        # PCRE unsets flags after a hyphen: (?-i), (?i-s)
+                        if not source.next in FLAGS:
+                            raise error("missing flag")
+                        while source.next in FLAGS:
+                            state.flags = state.flags & ~FLAGS[sourceget()]
                     # Check for scoped inline flags: (?i:pattern)
                     if sourcematch(":"):
                         group = 2  # Treat as non-capturing group
@@ -722,7 +840,7 @@ def _parse(source, state):
 def parse(str, flags=0, pattern=None):
     # parse 're' pattern into list of (opcode, argument) tuples
 
-    source = Tokenizer(str)
+    source = Tokenizer(_expand_literal_quotes(str))
 
     if pattern is None:
         pattern = Pattern()

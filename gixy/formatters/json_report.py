@@ -15,7 +15,9 @@ class Json_reportFormatter(BaseFormatter):
             # A run is analysed only when every input was; name the first that was not.
             path, status, description = self.failures[0]
             error = dict(description, path=path)
-        report = AnalysisResult(status, issues=issue_entries(reports), error=error)
+        report = AnalysisResult(
+            status, issues=issue_entries(reports), error=error, warnings=self.warnings
+        )
         return json.dumps(
             report.as_dict(), sort_keys=True, indent=2, separators=(",", ": ")
         )

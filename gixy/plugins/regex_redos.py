@@ -155,6 +155,10 @@ class RedosAnalyzer:
         except (re.error, Exception):
             # If we can't parse it, we can't analyze it
             return []
+        if parsed.pattern.has_subroutine_calls:
+            # A subroutine call is approximated as any text, which would read
+            # as a nested quantifier; its real backtracking is unknown here.
+            return []
 
         # The vendored parser records global inline flags on the shared pattern.
         self.case_insensitive = bool(parsed.pattern.flags & re.IGNORECASE)

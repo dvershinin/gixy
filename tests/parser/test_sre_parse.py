@@ -83,3 +83,72 @@ def test_global_flags_still_work():
     result = sre_parse.parse(config)
     assert len(result) == 5
     assert all(token[0] == "literal" for token in result)
+
+
+def _groups(regex):
+    from gixy.core.regexp import Regexp
+
+    return {name: str(group) for name, group in Regexp(regex).groups.items()}
+
+
+@pytest.mark.parametrize(
+    "pattern,expected",
+    [
+        (r"\Q(a\E", r"\(a"),
+        (r"\Q.*\E+", r"\.\*+"),
+        (r"\Q(a", r"\(a"),  # unterminated quote runs to the end
+        (r"a\Eb", "ab"),  # a stray \E is ignored
+        (r"[\Q]\E]", r"\]"),
+        (r"\\Q(x)", r"\\Q(x)"),  # an escaped backslash does not start a quote
+    ],
+)
+def test_pcre_literal_quoting(pattern, expected):
+    from gixy.core.regexp import Regexp
+
+    assert str(Regexp(pattern)) == expected
+
+
+def test_branch_reset_numbers_each_alternative_from_the_same_group():
+    groups = _groups("^/(?|(a)|(b)(c))(d)$")
+    assert groups[1] in ("a", "b")
+    assert groups[2] == "c"
+    assert groups[3] == "d"
+    assert 4 not in groups
+
+
+def test_branch_reset_without_groups():
+    assert sre_parse.parse("(?|a|b)").pattern.groups == 1
+
+
+def test_branch_reset_may_repeat_a_group_name():
+    groups = _groups("(?|(?<n>a)|(?<n>b)c)")
+    assert set(groups) == {0, 1, "n"}
+
+
+@pytest.mark.parametrize(
+    "pattern",
+    [
+        "(?P<x>a)(?P>x)",
+        "(?P<x>a)(?&x)",
+        "(a(?R)?)",
+        "(a)(?1)",
+        "(a)(?-1)+",
+        "(a)(?+1)(b)",
+    ],
+)
+def test_pcre_subroutine_calls_match_any_text(pattern):
+    from gixy.core.regexp import Regexp
+
+    assert sre_parse.parse(pattern).pattern.has_subroutine_calls
+    assert r"[\s\S]*" in str(Regexp(pattern))
+
+
+def test_plain_patterns_have_no_subroutine_calls():
+    assert not sre_parse.parse("(a)+").pattern.has_subroutine_calls
+
+
+def test_inline_flags_can_be_unset():
+    parsed = sre_parse.parse("(?i)a(?-i)b")
+    assert not parsed.pattern.flags & sre_parse.SRE_FLAG_IGNORECASE
+    with pytest.raises(sre_parse.error):
+        sre_parse.parse("(?-)a")

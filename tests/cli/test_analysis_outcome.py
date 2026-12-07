@@ -63,6 +63,7 @@ def test_json_report_for_a_clean_config(tmp_path, monkeypatch, capsys):
         "status": "analysed",
         "error": None,
         "issues": [],
+        "warnings": [],
     }
 
 
@@ -154,3 +155,22 @@ def test_server_mode_reports_status():
     assert invalid["status"] == "error"
     assert invalid["error"] == "content must be text or bytes"
     assert pong["pong"] is True
+
+
+def test_json_report_lists_skipped_regexes(tmp_path, monkeypatch, capsys):
+    path = write(
+        tmp_path,
+        "pcre.conf",
+        "http { server { listen 80; server_tokens off;\n"
+        '  location ~ "^/(?(DEFINE)(?<y>a))(?&y)$" { set $v $1; return 200; }\n'
+        "  location /x { alias /srv/; } } }\n",
+    )
+    code, output = run_cli(monkeypatch, capsys, ["-f", "json_report", path])
+    report = json.loads(output.out)
+    assert code == 1
+    assert report["status"] == "analysed"
+    assert [issue["plugin"] for issue in report["issues"]] == ["alias_traversal"]
+    assert [(w["kind"], w["file"], w["line"]) for w in report["warnings"]] == [
+        ("regex_skipped", path, 2)
+    ]
+    assert "Skipped regex" in output.err

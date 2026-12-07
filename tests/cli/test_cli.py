@@ -89,6 +89,7 @@ def test_cli_main_runs_with_plugin_options(monkeypatch):
             self.stats = dict.fromkeys(_gixy.severity.ALL, 0)
             # minimal results attribute consumed by formatters
             self.results = []
+            self.skipped_regexes = []
 
         def __enter__(self):
             return self

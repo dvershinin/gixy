@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `--format json_report` and `gixy.api` results carry a `warnings` list. A `regex_skipped` entry names a regex Gixy could not parse, with its directive, file and line; the report stays `report_version` 1.
+
+### Fixed
+- A regex Gixy cannot parse no longer aborts the whole analysis with `internal_error`. The checks that need it skip it, every other check runs, and the regex is reported as a warning.
+- The regex parser accepts PCRE syntax that NGINX accepts: `\Q...\E` literal quoting, `(?|...)` branch reset groups, subroutine calls and recursion (`(?R)`, `(?1)`, `(?-1)`, `(?&name)`, `(?P>name)`), and unsetting inline flags (`(?-i)`). `regex_redos` does not analyse patterns with subroutine calls.
+
 ## [0.2.65] - 2026-12-08
 
 ### Fixed
