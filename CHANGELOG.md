@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.66] - 2026-12-08
+
 ### Added
 - `--format json_report` and `gixy.api` results carry a `warnings` list. A `regex_skipped` entry names a regex Gixy could not parse, with its directive, file and line; the report stays `report_version` 1.
 
