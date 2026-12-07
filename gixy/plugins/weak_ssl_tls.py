@@ -161,14 +161,18 @@ def _unsupported_aes_digest_suite(name):
 
 
 def _known_strong_intersection(selectors):
-    """Prove authenticated ephemeral DH plus AES excludes modeled weak families."""
+    """Prove authenticated ephemeral DH plus AES or ChaCha20 is strong.
+
+    An optional digest selector only narrows the intersection further.
+    """
     names = {selector.upper() for selector in selectors}
-    encryption = {"AES128", "AES256", "AESGCM"}
+    encryption = {"AES", "AES128", "AES256", "AESGCM", "CHACHA20"}
     authenticated = {"EDH", "DHE", "EECDH", "ECDHE"}
+    digest = {"SHA", "SHA1", "SHA256", "SHA384"}
     return (
         bool(names & encryption)
         and bool(names & authenticated)
-        and names <= (encryption | authenticated)
+        and names <= (encryption | authenticated | digest)
     )
 
 

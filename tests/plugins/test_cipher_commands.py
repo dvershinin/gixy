@@ -47,6 +47,20 @@ def _weak_cipher_count(expression):
         "EECDH+AESGCM",
         "AESGCM+EDH",
         "AESGCM+EECDH",
+        "ECDHE+CHACHA20",
+        "DHE+CHACHA20",
+        "ECDHE+AES",
+        "ECDHE+AES+SHA",
+        "ECDHE+AES+SHA256",
+        "ECDHE+AES+SHA384",
+        "SHA384+AES+ECDHE",
+        "EECDH+AES128+SHA1",
+        "ECDHE+AES+SHA:!aNULL:!eNULL",
+        "ECDHE+AES:!aNULL:ADH-AES128-SHA",
+        # Lanet's Mozilla-intermediate style list.
+        "ECDHE+AESGCM:ECDHE+CHACHA20:DHE+AESGCM:ECDHE+AES+SHA384:"
+        "ECDHE+AES+SHA256:ECDHE+AES+SHA:!aNULL:!eNULL:!PSK:!SRP:!DSS:"
+        "!CCM:!ARIA",
     ],
 )
 def test_weak_selection_removed_or_never_added(expression):
@@ -73,6 +87,13 @@ def test_weak_selection_removed_or_never_added(expression):
         "eNULL:!ALL",
         "kDHE+AESGCM",
         "HIGH",
+        "ECDHE",
+        "ECDHE+SHA",
+        "kRSA+SHA",
+        "kECDHE+AES",
+        "ECDHE+AES+MD5",
+        "ECDHE+AES+CAMELLIA:ECDHE+SHA",
+        "ECDHE+AES:DES-CBC3-SHA",
     ],
 )
 def test_weak_selection_remains_enabled(expression):
