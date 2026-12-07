@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.65] - 2026-12-08
+
+### Fixed
+- `weak_ssl_tls` no longer reports "Possibly weak SSL/TLS cipher selection" for OpenSSL intersections of an ephemeral key exchange (`ECDHE`, `EECDH`, `DHE`, `EDH`) with `AES` or `CHACHA20` and an optional digest, such as `ECDHE+CHACHA20` or `ECDHE+AES+SHA384`.
+
 ## [0.2.64] - 2026-11-23
 
 ### Added
