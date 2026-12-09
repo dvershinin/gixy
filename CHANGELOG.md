@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.67] - 2026-12-09
+
 ### Added
 - `nginx_cves` checks six NGINX advisories of 2026-12-09, all fixed in NGINX 1.30.9 and 1.31.11: CVE-2026-137663 (use-after-free discarding a request body; `ssi on`, `mirror`, `auth_request`, `add_before_body`/`add_after_body`), CVE-2026-141128 (TLS 1.3 keepalive crash; TLS 1.3 listeners), CVE-2026-141132 (`underscores_in_headers on` with `fastcgi_pass`/`uwsgi_pass`/`scgi_pass`), CVE-2026-141133 (variable in `root`/`alias`), CVE-2026-141135 (`listen ... quic` with `ssl_stapling on` or `ssl_ocsp on|leaf`) and CVE-2026-141138 (`mp4`).
 
