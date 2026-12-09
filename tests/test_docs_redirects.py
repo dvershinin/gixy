@@ -22,7 +22,14 @@ def test_every_renamed_slug_redirects_server_side():
     sources = {source: target for source, target, _ in _rules()}
     for old, new in slug_map.items():
         assert sources[f"/checks/{old}/"] == f"/checks/{new}/"
+        # Search Console also listed the separator-less form (regexredos).
         assert sources[f"/en/plugins/{old}/"] == f"/checks/{new}/"
+        assert sources[f"/checks/{old.replace('_', '')}/"] == f"/checks/{new}/"
+
+
+def test_rule_count_within_cloudflare_limit():
+    """Cloudflare Pages silently ignores every rule after the 100th."""
+    assert len(list(_rules())) <= 100
 
 
 def test_redirect_targets_are_live_pages():
