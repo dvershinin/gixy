@@ -57,7 +57,7 @@ a version we don't know.
 
 ## Current database
 
-As of November 2026, the database contains 74 of the 78 CVE IDs on the
+As of December 2026, the database contains 80 of the 84 CVE IDs on the
 [official NGINX Open Source security advisory page](https://nginx.org/en/security_advisories.html),
 including fixed stable-branch version corrections. Four entries are intentionally
 excluded: Windows-only CVE-2011-4963, CVE-2010-2266 and CVE-2010-2263, and
@@ -81,11 +81,18 @@ OSS affected ranges follow the official advisory page.
 | [CVE-2026-120967](https://www.cve.org/CVERecord?id=CVE-2026-120967) | A non-default TLS stream virtual server with effective `ssl_verify_client on`. |
 | [CVE-2026-123640](https://www.cve.org/CVERecord?id=CVE-2026-123640) | Effective stream `ssl_preread on`. |
 | [CVE-2026-132779](https://www.cve.org/CVERecord?id=CVE-2026-132779) | HTTP TLS 1.3 server (`listen ... ssl` with effective `ssl_protocols` including `TLSv1.3`) with effective `ssl_early_data on`. Mitigation: `ssl_early_data off;`. |
+| [CVE-2026-137663](https://www.cve.org/CVERecord?id=CVE-2026-137663) | An effective subrequest-issuing feature: `ssi on`, `mirror`, `auth_request`, `add_before_body` or `add_after_body`. |
+| [CVE-2026-141128](https://www.cve.org/CVERecord?id=CVE-2026-141128) | An HTTP TLS listener (`listen ... ssl`) whose effective `ssl_protocols` includes `TLSv1.3` (or is unset on 1.23.4+). |
+| [CVE-2026-141132](https://www.cve.org/CVERecord?id=CVE-2026-141132) | Effective `underscores_in_headers on` with a `fastcgi_pass`, `uwsgi_pass` or `scgi_pass` in the same server. |
+| [CVE-2026-141133](https://www.cve.org/CVERecord?id=CVE-2026-141133) | A `root` or `alias` value containing a variable (including regex captures such as `$1`). |
+| [CVE-2026-141135](https://www.cve.org/CVERecord?id=CVE-2026-141135) | A `listen ... quic` server with effective `ssl_stapling on` or `ssl_ocsp on\|leaf`. |
+| [CVE-2026-141138](https://www.cve.org/CVERecord?id=CVE-2026-141138) | Any `mp4` directive. |
 
 Nine entries are fixed in OSS `1.30.7` and `1.31.9`.
 CVE-2026-120993 affects only `1.31.4`–`1.31.8` and is fixed in `1.31.9`;
 it has no affected stable branch.
 CVE-2026-132779 (medium, CVSS 3.1 5.3) affects `1.21.4`–`1.31.9` and is fixed in `1.30.8` and `1.31.10` (NGINX Plus `R37.0.9.1`, `R37.3.1.1`).
+CVE-2026-137663, CVE-2026-141128, CVE-2026-141132, CVE-2026-141133, CVE-2026-141135 and CVE-2026-141138 (medium, published 9 Dec 2026) are fixed in `1.30.9` and `1.31.11`; affected ranges start at `0.8.21`, `1.13.0`, `1.23.0`, `0.7.44`, `1.25.0` and `1.21.4` respectively and end at `1.31.10`.
 
 HTTP, mail and stream settings stay in their own protocol contexts. Stream
 checks inherit settings from the enclosing `stream` block and apply server

@@ -38,7 +38,10 @@ import re
 
 import gixy
 from gixy.core.nginx_version import parse_oss
-from gixy.plugins._nginx_cves_november import CHECKERS
+from gixy.plugins._nginx_cves_december import CHECKERS as _DECEMBER_CHECKERS
+from gixy.plugins._nginx_cves_november import CHECKERS as _NOVEMBER_CHECKERS
+
+CHECKERS = {**_NOVEMBER_CHECKERS, **_DECEMBER_CHECKERS}
 
 
 def in_range(version, low, high):
@@ -999,6 +1002,73 @@ def _advisory(cve_id):
 
 
 CVES = (
+    {
+        "id": "CVE-2026-137663",
+        "nickname": "",
+        "summary": "Use-after-free when discarding a request body.",
+        "severity": gixy.severity.MEDIUM,
+        "advisory": _advisory("CVE-2026-137663"),
+        "vulnerable_oss": (((0, 8, 21), (1, 31, 10)),),
+        "fixed_oss": ("1.30.9", "1.31.11"),
+        "fixed_plus": (),
+        "config_check": CHECKERS["CVE-2026-137663"],
+    },
+    {
+        "id": "CVE-2026-141128",
+        "nickname": "",
+        "summary": "Segmentation fault in TLS 1.3 keepalive connections.",
+        "severity": gixy.severity.MEDIUM,
+        "advisory": _advisory("CVE-2026-141128"),
+        "vulnerable_oss": (((1, 13, 0), (1, 31, 10)),),
+        "fixed_oss": ("1.30.9", "1.31.11"),
+        "fixed_plus": (),
+        "config_check": CHECKERS["CVE-2026-141128"],
+        "check_uses_version": True,
+    },
+    {
+        "id": "CVE-2026-141132",
+        "nickname": "",
+        "summary": "Buffer overflow with underscores_in_headers.",
+        "severity": gixy.severity.MEDIUM,
+        "advisory": _advisory("CVE-2026-141132"),
+        "vulnerable_oss": (((1, 23, 0), (1, 31, 10)),),
+        "fixed_oss": ("1.30.9", "1.31.11"),
+        "fixed_plus": (),
+        "config_check": CHECKERS["CVE-2026-141132"],
+    },
+    {
+        "id": "CVE-2026-141133",
+        "nickname": "",
+        "summary": "Memory disclosure via $document_root.",
+        "severity": gixy.severity.MEDIUM,
+        "advisory": _advisory("CVE-2026-141133"),
+        "vulnerable_oss": (((0, 7, 44), (1, 31, 10)),),
+        "fixed_oss": ("1.30.9", "1.31.11"),
+        "fixed_plus": (),
+        "config_check": CHECKERS["CVE-2026-141133"],
+    },
+    {
+        "id": "CVE-2026-141135",
+        "nickname": "",
+        "summary": "Use-after-free in HTTP/3 with OCSP.",
+        "severity": gixy.severity.MEDIUM,
+        "advisory": _advisory("CVE-2026-141135"),
+        "vulnerable_oss": (((1, 25, 0), (1, 31, 10)),),
+        "fixed_oss": ("1.30.9", "1.31.11"),
+        "fixed_plus": (),
+        "config_check": CHECKERS["CVE-2026-141135"],
+    },
+    {
+        "id": "CVE-2026-141138",
+        "nickname": "",
+        "summary": "Buffer overflow in the ngx_http_mp4_module.",
+        "severity": gixy.severity.MEDIUM,
+        "advisory": _advisory("CVE-2026-141138"),
+        "vulnerable_oss": (((1, 21, 4), (1, 31, 10)),),
+        "fixed_oss": ("1.30.9", "1.31.11"),
+        "fixed_plus": (),
+        "config_check": CHECKERS["CVE-2026-141138"],
+    },
     {
         "id": "CVE-2026-132779",
         "nickname": "",
