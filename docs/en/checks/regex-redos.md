@@ -62,6 +62,28 @@ location ~ ^/(.|x)+/path$ {
 }
 ```
 
+### 3. Adjacent overlapping quantifiers (polynomial backtracking)
+
+When two greedy quantifiers that can match the same characters sit next to
+each other and something after them can fail:
+
+```nginx
+# BAD - both .* compete for the same characters before "end"
+location ~ ^/.*.*end$ {
+    return 200;
+}
+```
+
+The pair costs nothing when the pattern ends there. Nothing after it can fail,
+so the first attempt matches and no other split is tried:
+
+```nginx
+# GOOD - the trailing (.*) always matches
+if ($args ~ (.*)(?:&|^)utm_source=[^&]*(.*)) {
+    set $args $1$2;
+}
+```
+
 ## Safe patterns
 
 The fast analyzer proves some nested repetitions safe when a required

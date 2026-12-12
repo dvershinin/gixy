@@ -332,6 +332,46 @@ class TestAdjacentQuantifiers:
         # The key is it shouldn't crash
         assert isinstance(vulns, list)
 
+    @pytest.mark.parametrize(
+        "pattern",
+        [
+            # Query-parameter stripping, as generated for WP Rocket caches.
+            "(.*)(?:&|^)utm_source=[^&]*(.*)",
+            "[^&]*(.*)",
+            ".*.*",
+            ".*.*.*",
+            r"\w*\w*",
+            # An optional tail still cannot fail.
+            ".*.*x?",
+            ".*.*(?:x|)",
+        ],
+    )
+    def test_adjacent_quantifiers_before_infallible_tail_are_safe(self, pattern):
+        """Nothing after the pair can fail, so no split is ever retried."""
+        assert RedosAnalyzer(pattern).analyze() == []
+
+    @pytest.mark.parametrize(
+        "pattern",
+        [
+            "(.*)(?:&|^)x=[^&]*(.*)end",
+            # An anchor or lookahead after the pair can fail.
+            ".*.*$",
+            "[^&]*(.*)$",
+            ".*.*(?=x)",
+            ".*.*(?:x|y)",
+            r"\w*\w*;",
+            # The failing tail may sit outside the group that holds the pair.
+            "(?:.*.*)x",
+            "(?:.*.*)?x",
+            "(?:a|.*.*)x",
+        ],
+    )
+    def test_adjacent_quantifiers_before_fallible_tail_are_vulnerable(self, pattern):
+        vulns = RedosAnalyzer(pattern).analyze()
+        assert len(vulns) == 1
+        assert vulns[0].type == RedosVulnerability.POLYNOMIAL
+        assert "Adjacent" in str(vulns[0])
+
 
 class TestInvalidPatterns:
     """Test handling of invalid/unparseable patterns."""

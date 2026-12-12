@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `regex_redos` no longer reports "Adjacent greedy quantifiers" when nothing after the pair can fail, as in `(.*)(?:&|^)utm_source=[^&]*(.*)`, the query-parameter stripping generated for WP Rocket page caches. The first attempt matches there, so no other split is tried. A pair followed by a literal, a class, an anchor or a lookahead is reported as before.
+
 ## [0.2.67] - 2026-12-09
 
 ### Added

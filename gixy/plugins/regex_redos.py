@@ -509,16 +509,33 @@ class RedosAnalyzer:
                 for branch in branches:
                     self._check_overlapping_alternatives(branch, in_quantifier)
 
-    def _check_adjacent_quantifiers(self, parsed, prev_was_greedy_quantifier=False):
+    def _check_adjacent_quantifiers(
+        self, parsed, prev_was_greedy_quantifier=False, tail_can_fail=False
+    ):
         """
         Check for adjacent quantifiers that can match overlapping content.
+
+        Two such quantifiers only cost anything when the rest of the pattern
+        can fail: the engine then retries every way of splitting the input
+        between them. When nothing that follows can fail, the first attempt
+        matches and no split is ever retried.
 
         Examples:
         - .*.*end    → two greedy .* compete for the same characters
         - .+.+suffix → similar issue
         - [a-z]*[a-z]*done → overlapping character classes
+        - [^&]*(.*)  → safe: nothing follows, so the match cannot fail
+
+        Args:
+            parsed: Parsed regex element list at the current scope.
+            prev_was_greedy_quantifier: True if the element before ``parsed``
+                is a greedy quantifier over broad input.
+            tail_can_fail: True if whatever follows ``parsed`` in the
+                enclosing scopes can fail to match.
         """
         for i, (op, av) in enumerate(parsed):
+            rest_can_fail = tail_can_fail or self._can_fail(parsed[i + 1 :])
+
             if op in QUANTIFIERS:
                 min_repeat, max_repeat, subpattern = av
                 can_be_greedy = max_repeat == sre_parse.MAXREPEAT or max_repeat > 1
@@ -526,7 +543,12 @@ class RedosAnalyzer:
                 # Check if this quantifier matches "anything" (. or broad class)
                 matches_anything = self._matches_broad_input(subpattern)
 
-                if prev_was_greedy_quantifier and can_be_greedy and matches_anything:
+                if (
+                    prev_was_greedy_quantifier
+                    and can_be_greedy
+                    and matches_anything
+                    and rest_can_fail
+                ):
                     self.vulnerabilities.append(
                         RedosVulnerability(
                             RedosVulnerability.POLYNOMIAL,
@@ -537,19 +559,49 @@ class RedosAnalyzer:
                     return
 
                 prev_was_greedy_quantifier = can_be_greedy and matches_anything
-                self._check_adjacent_quantifiers(subpattern, False)
+                # A body that repeats is followed by its own next iteration.
+                self._check_adjacent_quantifiers(
+                    subpattern, False, rest_can_fail or can_be_greedy
+                )
 
             elif op == SUBPATTERN:
                 _, subpattern = av
-                self._check_adjacent_quantifiers(subpattern, prev_was_greedy_quantifier)
+                self._check_adjacent_quantifiers(
+                    subpattern, prev_was_greedy_quantifier, rest_can_fail
+                )
 
             elif op == BRANCH:
                 _, branches = av
                 for branch in branches:
-                    self._check_adjacent_quantifiers(branch, prev_was_greedy_quantifier)
+                    self._check_adjacent_quantifiers(
+                        branch, prev_was_greedy_quantifier, rest_can_fail
+                    )
             else:
                 # Reset after non-quantifier
                 prev_was_greedy_quantifier = False
+
+    def _can_fail(self, parsed):
+        """Whether matching ``parsed`` can fail.
+
+        A sequence always matches only when every element can match the empty
+        string without a condition: a quantifier with a zero minimum, or a
+        group or alternation that reduces to one. Literals, character classes,
+        anchors and lookarounds can all fail.
+        """
+        for op, av in parsed:
+            if op in QUANTIFIERS:
+                min_repeat, _, subpattern = av
+                if min_repeat > 0 and self._can_fail(subpattern):
+                    return True
+            elif op == SUBPATTERN:
+                if self._can_fail(av[1]):
+                    return True
+            elif op == BRANCH:
+                if all(self._can_fail(branch) for branch in av[1]):
+                    return True
+            else:
+                return True
+        return False
 
     def _matches_broad_input(self, parsed):
         """Check if pattern matches a broad range of input (like . or [^x])."""
