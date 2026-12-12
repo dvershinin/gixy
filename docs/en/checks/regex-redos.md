@@ -137,7 +137,7 @@ pip install 'gixy-ng[deep]'
 gixy --deep /etc/nginx/nginx.conf
 ```
 
-Deep mode delegates the regex analysis to [ReDoctor](https://redoctor.getpagespeed.com/), a Python implementation of recheck's hybrid approach. ReDoctor combines automata analysis for exponential and polynomial ambiguity with bounded fuzzing in its safe custom regex VM. This catches non-local cases such as `.*a.*a` that simple nested-quantifier checks miss, and clears local false positives such as `(a|ab)+` when the automaton proves the paths unambiguous.
+Deep mode delegates the regex analysis to [ReDoctor](https://redoctor.getpagespeed.com/), a Python implementation of recheck's hybrid approach. ReDoctor combines automata analysis for exponential and polynomial ambiguity with bounded fuzzing in its safe custom regex VM. This catches non-local cases such as `^.*a.*a$` that simple nested-quantifier checks miss, and clears local false positives such as `(a|ab)+` when the automaton proves the paths unambiguous.
 
 ReDoctor is an optional dependency; normal Gixy installations keep using the
 built-in fast heuristics without it. The `gixy-deep` metapackage adds the same

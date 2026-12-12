@@ -17,7 +17,7 @@ install_requires = [
     "ConfigArgParse>=0.11.0",
 ]
 
-deep_requires = ["redoctor>=0.1.5"]
+deep_requires = ["redoctor>=0.1.6"]
 
 tests_requires = [
     "pytest>=7.0.0",

@@ -428,13 +428,26 @@ class TestDeepAnalysis:
 
     def test_deep_finds_separated_polynomial_ambiguity(self):
         """Separated stars can form an IDA chain missed by local heuristics."""
-        analyzer = RedosAnalyzer(".*a.*a", deep=True)
+        analyzer = RedosAnalyzer("^.*a.*a$", deep=True)
         vulnerabilities = analyzer.analyze()
         assert len(vulnerabilities) == 1
         assert vulnerabilities[0].type == RedosVulnerability.POLYNOMIAL
         assert "ReDoctor automaton" in str(vulnerabilities[0])
-        assert "O(n^4)" in str(vulnerabilities[0])
-        assert "\\x00" in str(vulnerabilities[0])
+        assert "O(n^2)" in str(vulnerabilities[0])
+        assert "'a' * n" in str(vulnerabilities[0])
+
+    @pytest.mark.parametrize(
+        "pattern",
+        [
+            # Ambiguous, yet nothing after the ambiguous part can fail.
+            ".*a.*a",
+            "(.*)(?:&|^)utm_source=[^&]*(.*)",
+            "(.*)&&+(.*)",
+        ],
+    )
+    def test_deep_does_not_report_unconfirmed_ambiguity(self, pattern):
+        """ReDoctor reports a polynomial only with an input it measured."""
+        assert RedosAnalyzer(pattern, deep=True).analyze() == []
 
     def test_deep_finds_exponential_ambiguity(self):
         analyzer = RedosAnalyzer("(a|aa)+", deep=True)
