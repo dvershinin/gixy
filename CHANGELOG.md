@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.69] - 2026-12-12
+
 ### Fixed
 - `regex_redos --deep` no longer reports "O(n^4) backtracking" for ambiguous patterns that stay linear, such as `.*a.*a` or `(.*)&&+(.*)`. It requires ReDoctor 0.1.6, which reports a polynomial finding only with an input whose cost it measured, and reports the measured degree.
 
