@@ -7,6 +7,7 @@ from gixy.core.regexp import Regexp
 LOG = logging.getLogger(__name__)
 # See ngx_http_script_compile in http/ngx_http_script.c
 EXTRACT_RE = re.compile(r"\$([1-9]|[a-z_][a-z0-9_]*|\{[a-z0-9_]+\})", re.IGNORECASE)
+INDEX_RE = re.compile(r"\$\{?[1-9]")
 
 
 def _is_map_entry(provider):
@@ -116,10 +117,19 @@ class Variable:
                     break
                 self.depends = new_depends
                 all_vars = [str(i.value) for i in new_depends]
-                self.final_value = "".join(all_vars)
+                final_value = "".join(all_vars)
+                if INDEX_RE.search(final_value):
+                    # A capture group ($1) taken from a dependency's value
+                    # belongs to that dependency's scope, not to this one.
+                    break
+                self.final_value = final_value
 
     def _source_can_contain(self, char, seen):
-        """Bound a capture using every literal and dependency in its map source."""
+        """Bound a capture using every literal and dependency in its source."""
+        if isinstance(self.capture_source, list):
+            # Already resolved where the capture was made, so a later
+            # reassignment of the source from this capture is no cycle.
+            return any(dep._possible_char(char, seen) for dep in self.capture_source)
         return _script_possible_char(self.capture_source, char, None, seen)
 
     def _possible_char(self, char, seen):
@@ -134,7 +144,9 @@ class Variable:
         if self.regexp:
             return self.regexp.can_contain(char, skip_literal=False)
         if self.depends is not None:
-            return _script_possible_char(self.value, char, self.ctx, seen)
+            # Use the dependencies bound when the variable was set: resolving
+            # "$1" by name now would find a later capture group.
+            return any(dep._possible_char(char, seen) for dep in self.depends)
         if isinstance(self.value, list):
             for entry in self.value:
                 if not isinstance(entry, Variable) or not entry.provider:

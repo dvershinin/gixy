@@ -224,9 +224,11 @@ class IfBlock(Block):
             # Get boundary from the source variable (e.g., $request_uri)
             # This ensures capture groups inherit the source's constraints
             boundary = None
+            source = None
             if self.variable:
                 try:
                     compiled = compile_script(self.variable)
+                    source = compiled
                     if len(compiled) == 1:
                         # Use the source variable's regexp as boundary
                         boundary = compiled[0].regexp
@@ -237,7 +239,15 @@ class IfBlock(Block):
             result = []
             for name, group in regexp.groups.items():
                 result.append(
-                    Variable(name=name, value=group, boundary=boundary, provider=self)
+                    Variable(
+                        name=name,
+                        value=group,
+                        boundary=boundary,
+                        provider=self,
+                        # A user variable has no regexp boundary; bound the
+                        # capture by what its value can hold at this if.
+                        capture_source=source if boundary is None and source else None,
+                    )
                 )
             return result
         return []

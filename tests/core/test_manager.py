@@ -185,3 +185,32 @@ http {
 """
     _audit_string(config, caplog)
     assert _missing_var_records(caplog) == []
+
+
+def test_if_capture_copied_into_set_var_does_not_log(caplog):
+    """A `$1` set inside an `if` and used after it must not be re-resolved.
+
+    The rocket-nginx shape: `$p` holds `$1` from the `if` regex, and later
+    `set`s build a path from `$p` after another regex `if` reset the captures.
+    Flattening `$p` to its value `$1` looked the capture up again there,
+    logging "Can't find variable '1'".
+    """
+    config = """
+http {
+    server {
+        set $p $request_uri;
+        if ($request_uri ~* "^([^?]*)(\\?.+)$") {
+            set $p $1;
+        }
+        set $device "desktop";
+        if ($http_user_agent ~* "mobile|android") {
+            set $device "mobile";
+        }
+        set $pre "/cache/$http_host/$p/";
+        set $u "${pre}index-$device.html";
+        rewrite .* $u last;
+    }
+}
+"""
+    _audit_string(config, caplog)
+    assert _missing_var_records(caplog) == []
