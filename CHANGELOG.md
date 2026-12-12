@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.70] - 2026-12-12
+
+### Fixed
+- `http_splitting` no longer reports "can contain \r" for a capture taken from a `set` variable, such as WP Rocket's `set $rocket_args $args; if ($rocket_args ~ ^(.*)...) { set $rocket_args $1$2; }`. The capture is now bounded by what the variable held at that `if`, and `$1` inside a variable's value is no longer looked up again after a later `if` replaced the capture groups.
+- No more "Can't find variable '1'" INFO lines when a `$1` copied into a variable inside an `if` is used after another regex `if`.
+
 ## [0.2.69] - 2026-12-12
 
 ### Fixed
