@@ -136,7 +136,14 @@ class Variable:
         """Check possible values for source provenance, without taint filtering."""
         if id(self) in seen:
             return True
-        seen = seen | {id(self)}
+        # Memoized: a chain of "set $a $1$2" steps shares each dependency
+        # twice, so the uncached walk doubles with every step.
+        cache = self.__dict__.setdefault("_possible_cache", {})
+        if char not in cache:
+            cache[char] = self._possible_char_uncached(char, seen | {id(self)})
+        return cache[char]
+
+    def _possible_char_uncached(self, char, seen):
         if self.capture_source is not None and not self._source_can_contain(char, seen):
             return False
         if self.boundary and not self.boundary.can_contain(char, skip_literal=False):

@@ -214,3 +214,42 @@ http {
 """
     _audit_string(config, caplog)
     assert _missing_var_records(caplog) == []
+
+
+def test_long_capture_strip_chain_is_linear(monkeypatch):
+    """Each `set $a $1$2` step must be evaluated once, not once per path.
+
+    The rocket-nginx config strips 30 tracking parameters this way. Without
+    memoization the walk doubled with every step and Gixy 0.2.70 hung.
+    """
+    from gixy.core.config import Config
+    from gixy.core.variable import Variable
+
+    calls = []
+    uncached = Variable._possible_char_uncached
+
+    def counting(self, char, seen):
+        calls.append(1)
+        return uncached(self, char, seen)
+
+    monkeypatch.setattr(Variable, "_possible_char_uncached", counting)
+    steps = 40
+    strip = "\n".join(
+        "if ($a ~ ^(.*)(?:&|^)p%d=[^&]*(.*)) { set $a $1$2; }" % i for i in range(steps)
+    )
+    config = (
+        """
+http {
+    server {
+        set $a $args;
+        %s
+        rewrite .* /cache/$a last;
+    }
+}
+"""
+        % strip
+    )
+    with Manager(config=Config(plugins=["http_splitting"])) as manager:
+        manager.audit("inline.conf", io.StringIO(config), is_stdin=True)
+        assert not list(manager.results)
+    assert len(calls) < steps * 20
