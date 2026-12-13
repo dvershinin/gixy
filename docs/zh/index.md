@@ -79,9 +79,8 @@ brew install gixy
 apk add gixy
 ```
 
-在 `community` 仓库中以 `gixy` 名称打包。目前可在 Alpine **edge** 分支中获取；
-由于它是在 `v3.24` 分支切出之后才合入的，因此会随下一个 Alpine 稳定版发布。
-在稳定版上，在此之前请使用下方的 PyPI 安装方式。
+在 Alpine **3.25** 和 **edge** 上，请先启用 `community` 仓库，再运行上述命令。
+如果使用较早的 Alpine 稳定版，或需要更新版本的 Gixy，请按照下方说明从 PyPI 安装。
 
 ## Arch Linux (AUR)
 

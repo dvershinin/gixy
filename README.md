@@ -109,9 +109,9 @@ Bottles are pre-built for macOS (Apple Silicon + Intel) and Linux (`x86_64`, `ar
 apk add gixy
 ```
 
-Packaged as `gixy` in the `community` repository. Currently available on Alpine
-**edge**; it landed after `v3.24` branched, so it will reach stable with the next
-Alpine release. On a stable release, install from PyPI (below) until then.
+On Alpine **3.25** and **edge**, enable the `community` repository before
+running the command above. On older stable releases, or if you need a newer
+version of Gixy, install from PyPI (see below).
 
 ## Arch Linux (AUR)
 
