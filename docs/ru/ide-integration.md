@@ -29,7 +29,7 @@ description: "Используйте Gixy прямо в вашей IDE с рас
 Или установите из командной строки:
 
 ```bash
-code --install-extension dvershinin.vscode-gixy
+code --install-extension getpagespeed.gixy
 ```
 
 ### Требования

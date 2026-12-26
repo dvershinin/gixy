@@ -31,6 +31,8 @@ Gixy — это инструмент для анализа конфигурац�
 *   [Подделка серверных запросов (SSRF)](checks/ssrf.md)
 *   [HTTP‑разделение](checks/http-splitting.md)
 *   [Проблемы проверки Referer/Origin](checks/origins.md)
+*   [Отражение Origin в CORS вместе с credentials](checks/cors-reflected-origin.md)
+*   [Перенаправление с HTTPS на HTTP](checks/https-downgrade-redirect.md)
 *   [Переопределение заголовков через "add_header"](checks/add-header-redefinition.md)
 *   [Подделка заголовка Host](checks/host-spoofing.md)
 *   [none в valid_referers](checks/valid-referers.md)

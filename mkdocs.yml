@@ -62,6 +62,7 @@ nav:
   - checks/ssrf.md
   - checks/http-splitting.md
   - checks/origins.md
+  - checks/cors-reflected-origin.md
   - checks/add-header-redefinition.md
   - checks/host-spoofing.md
   - checks/valid-referers.md
@@ -85,6 +86,7 @@ nav:
   - checks/nginx-cves.md
   - checks/missing-resolver.md
   - checks/hsts-header.md
+  - checks/https-downgrade-redirect.md
   - checks/weak-ssl-tls.md
   - checks/http2-misdirected-request.md
   - checks/ssl-stapling-without-resolver.md

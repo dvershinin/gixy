@@ -63,7 +63,7 @@ The [vscode-gixy](https://github.com/dvershinin/vscode-gixy) extension brings Gi
 Or install from the command line:
 
 ```bash
-code --install-extension dvershinin.vscode-gixy
+code --install-extension getpagespeed.gixy
 ```
 
 ### Requirements

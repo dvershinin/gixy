@@ -31,6 +31,8 @@ Gixy 目前可以发现：
 *   [服务器端请求伪造 (SSRF)](checks/ssrf.md)
 *   [HTTP 拆分](checks/http-splitting.md)
 *   [引用来源（Referer/Origin）校验问题](checks/origins.md)
+*   [反射 CORS Origin 并允许凭据](checks/cors-reflected-origin.md)
+*   [从 HTTPS 重定向到 HTTP](checks/https-downgrade-redirect.md)
 *   [通过 "add_header" 重定义响应头](checks/add-header-redefinition.md)
 *   [伪造请求的 Host 头](checks/host-spoofing.md)
 *   [在 valid_referers 中使用 none](checks/valid-referers.md)

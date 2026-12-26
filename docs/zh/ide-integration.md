@@ -29,7 +29,7 @@ description: "在您的 IDE 中直接使用 Gixy，通过 Visual Studio Code 扩
 或从命令行安装：
 
 ```bash
-code --install-extension dvershinin.vscode-gixy
+code --install-extension getpagespeed.gixy
 ```
 
 ### 要求

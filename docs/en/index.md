@@ -36,6 +36,7 @@ Gixy can find various NGINX configuration security issues, as well as NGINX conf
 *   [HTTP Response Splitting](checks/http-splitting.md)
 *   [Request's Host Header Forgery](checks/host-spoofing.md)
 *   [Problems with Referrer/Origin Validation](checks/origins.md)
+*   [Reflected CORS Origin with Credentials](checks/cors-reflected-origin.md)
 *   [Filesystem Root Exposure](checks/filesystem-root-exposure.md)
 *   [Path Traversal via Misconfigured Alias](checks/alias-traversal.md)
 *   [Proxy Pass Path Normalization Issues](checks/proxy-pass-normalized.md)
@@ -51,6 +52,7 @@ Gixy can find various NGINX configuration security issues, as well as NGINX conf
 ### SSL/TLS Security
 
 *   [Weak SSL/TLS Configuration](checks/weak-ssl-tls.md)
+*   [HTTPS to HTTP Redirect](checks/https-downgrade-redirect.md)
 *   [HTTP/2 Misdirected Request Safeguard](checks/http2-misdirected-request.md)
 *   [OCSP Stapling Without Resolver](checks/ssl-stapling-without-resolver.md)
 

@@ -29,9 +29,9 @@ Gixy detects a wide range of security issues across these categories:
 
 | Category | Security Checks |
 |----------|-----------------|
-| 🔓 **Injection & Forgery** | [SSRF][ssrf] &#183; [HTTP Splitting][http_splitting] &#183; [Host Spoofing][host_spoofing] &#183; [Origin Bypass][origins] |
+| 🔓 **Injection & Forgery** | [SSRF][ssrf] &#183; [HTTP Splitting][http_splitting] &#183; [Host Spoofing][host_spoofing] &#183; [Origin Bypass][origins] &#183; [Reflected CORS Origin][cors_reflected_origin] |
 | 🚨 **Known CVEs** | [NGINX CVE Advisor][nginx_cves] (pass `--nginx-version=X.Y.Z`; mirrors the NGINX Open Source advisory database) |
-| 🔐 **TLS & Encryption** | [Weak SSL/TLS][weak_ssl_tls] &#183; [Post-Quantum ssl_ecdh_curve][ssl_ecdh_curve] &#183; [HTTP/2 Misdirected Request][http2_misdirected_request] &#183; [QUIC BPF Reuseport][quic_bpf_reuseport] &#183; [OCSP Stapling Without Resolver][ssl_stapling_without_resolver] &#183; [Stapling With Let's Encrypt][ssl_stapling_letsencrypt] &#183; [Version Disclosure][version_disclosure] |
+| 🔐 **TLS & Encryption** | [Weak SSL/TLS][weak_ssl_tls] &#183; [HTTPS to HTTP Redirect][https_downgrade_redirect] &#183; [Post-Quantum ssl_ecdh_curve][ssl_ecdh_curve] &#183; [HTTP/2 Misdirected Request][http2_misdirected_request] &#183; [QUIC BPF Reuseport][quic_bpf_reuseport] &#183; [OCSP Stapling Without Resolver][ssl_stapling_without_resolver] &#183; [Stapling With Let's Encrypt][ssl_stapling_letsencrypt] &#183; [Version Disclosure][version_disclosure] |
 | 📂 **Filesystem & Paths** | [Filesystem Root Exposure][filesystem_root_exposure] &#183; [Alias Traversal][alias_traversal] &#183; [Proxy Pass Normalized][proxy_pass_normalized] |
 | 📋 **Header Security** | [HSTS Header][hsts_header] &#183; [Header Redefinition][add_header_redefinition] &#183; [Multiline Headers][add_header_multiline] &#183; [Content-Type via add_header][add_header_content_type] |
 | 🚦 **Access Control** | [Allow Without Deny][allow_without_deny] &#183; [Return Bypasses ACL][return_bypasses_allow_deny] &#183; [Valid Referers][valid_referers] &#183; [Status Page Exposed][status_page_exposed] |
@@ -45,6 +45,8 @@ Gixy detects a wide range of security issues across these categories:
 [http_splitting]: https://gixy.getpagespeed.com/plugins/httpsplitting/
 [host_spoofing]: https://gixy.getpagespeed.com/plugins/hostspoofing/
 [origins]: https://gixy.getpagespeed.com/plugins/origins/
+[cors_reflected_origin]: https://gixy.getpagespeed.com/checks/cors-reflected-origin/
+[https_downgrade_redirect]: https://gixy.getpagespeed.com/checks/https-downgrade-redirect/
 [weak_ssl_tls]: https://gixy.getpagespeed.com/plugins/weak_ssl_tls/
 [http2_misdirected_request]: https://gixy.getpagespeed.com/plugins/http2_misdirected_request/
 [quic_bpf_reuseport]: https://gixy.getpagespeed.com/plugins/quic_bpf_reuseport/
