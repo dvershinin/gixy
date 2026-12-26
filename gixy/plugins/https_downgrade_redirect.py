@@ -1,6 +1,7 @@
 import re
 
 import gixy
+from gixy.plugins._directive_index import DirectiveIndex, root_of
 from gixy.plugins.plugin import Plugin
 
 _REDIRECT_CODES = ("301", "302", "303", "307", "308")
@@ -25,6 +26,10 @@ class https_downgrade_redirect(Plugin):
     )
     directives = ["return", "rewrite"]
 
+    def __init__(self, config):
+        super().__init__(config)
+        self._index = None
+
     def audit(self, directive):
         target = _redirect_target(directive)
         if target is None:
@@ -35,15 +40,12 @@ class https_downgrade_redirect(Plugin):
         if server is None or any(block.name == "stream" for block in parents):
             return
 
-        listens = list(_direct(server, "listen"))
-        if _legacy_ssl_on(server):
-            tls_listens = listens
-        else:
-            tls_listens = [item for item in listens if _is_tls(item)]
+        root = root_of(directive)
+        if self._index is None or self._index.root is not root:
+            self._index = _HttpsIndex(root)
+        tls_listens, tls_ports = self._index.tls(server)
         if not tls_listens:
             return
-
-        tls_ports = {_port(item) for item in tls_listens}
         if not self._reached_over_https(directive, parents, tls_ports):
             return
 
@@ -60,25 +62,63 @@ class https_downgrade_redirect(Plugin):
             ],
         )
 
-    @staticmethod
-    def _reached_over_https(directive, parents, tls_ports):
+    def _reached_over_https(self, directive, parents, tls_ports):
         for block in parents:
             # A condition that cannot be decided counts as plain HTTP.
             if block.name == "if" and _is_https_condition(block, tls_ports) is False:
                 return False
             if block.name in ("server", "location"):
-                for condition in _direct(block, "if"):
-                    if any(condition is parent for parent in parents):
-                        continue
-                    if _is_https_condition(condition, tls_ports) and (
-                        condition.find_recursive("return")
-                        or condition.find_recursive("rewrite")
-                    ):
-                        # HTTPS requests were already answered there.
-                        return False
+                answered = self._index.https_answers(block, tls_ports)
+                if any(
+                    all(condition is not parent for parent in parents)
+                    for condition in answered
+                ):
+                    # HTTPS requests were already answered there.
+                    return False
             if block.name == "server":
                 break
         return True
+
+
+class _HttpsIndex(DirectiveIndex):
+    def __init__(self, root):
+        super().__init__(root)
+        self._tls = {}
+        self._answers = {}
+
+    def tls(self, server):
+        """Return the listens that accept TLS and their ports."""
+        key = id(server)
+        if key not in self._tls:
+            listens = self.direct(server, "listen")
+            if not self._legacy_ssl_on(server):
+                listens = [item for item in listens if _is_tls(item)]
+            self._tls[key] = listens, {_port(item) for item in listens}
+        return self._tls[key]
+
+    def _legacy_ssl_on(self, server):
+        """The "ssl" directive, removed in NGINX 1.25.1, covers every listen."""
+        for block in (server, *server.parents):
+            configured = self.direct(block, "ssl")
+            if configured:
+                return configured[0].args == ["on"]
+        return False
+
+    def https_answers(self, block, tls_ports):
+        """Return the first two conditions that redirect or answer HTTPS requests."""
+        key = id(block)
+        if key not in self._answers:
+            answers = []
+            for condition in self.direct(block, "if"):
+                if _is_https_condition(condition, tls_ports) and (
+                    self.direct(condition, "return")
+                    or self.direct(condition, "rewrite")
+                ):
+                    answers.append(condition)
+                    if len(answers) == 2:
+                        break
+            self._answers[key] = answers
+        return self._answers[key]
 
 
 def _redirect_target(directive):
@@ -114,26 +154,8 @@ def _needs_no_tls(host):
     )
 
 
-def _direct(block, name):
-    """Directives set in this context, following includes but not nested blocks."""
-    for child in block.children:
-        if child.name == name:
-            yield child
-        elif child.name == "include" and child.is_block:
-            yield from _direct(child, name)
-
-
 def _is_tls(listen):
     return "ssl" in listen.args[1:] or "quic" in listen.args[1:]
-
-
-def _legacy_ssl_on(server):
-    """The "ssl" directive, removed in NGINX 1.25.1, covers every listen."""
-    for block in (server, *server.parents):
-        configured = next(_direct(block, "ssl"), None)
-        if configured is not None:
-            return configured.args == ["on"]
-    return False
 
 
 def _port(listen):
