@@ -2,7 +2,7 @@
 
 from gixy.core import severity
 
-version = "0.2.71"
+version = "0.2.72"
 
 AMPLIFY_URL = "https://gixy.org/guides/nginx-monitoring-amplify"
 NGINX_EXTRAS_URL = "https://www.getpagespeed.com/nginx-extras"

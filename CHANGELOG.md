@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.72] - 2026-12-27
+
 ### Added
 - **New check: `cors_reflected_origin`** (high): reports `Access-Control-Allow-Origin` that repeats the request's `Origin` together with `Access-Control-Allow-Credentials: true`, which lets any website read responses made with the visitor's cookies. It follows the origin through `set` and `map`, reads `add_header` and `more_set_headers`, and stays silent when an `if` or a `map` allowlist checks the origin first.
 - **New check: `https_downgrade_redirect`** (medium): reports `return` and `rewrite` that send HTTPS visitors to an `http://` address, with a quick fix to `https://`.
