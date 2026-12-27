@@ -199,7 +199,8 @@ class _OriginPolicy(DirectiveIndex):
         key = (name, id(_scope_of(directive)))
         if key not in self._reflects:
             self._reflects[key] = False  # Ends a cycle of variables.
-            self._reflects[key] = self._variable_reflects(name, directive, depth + 1)
+            reflects = self._variable_reflects(name, directive, depth + 1)
+            self._reflects[key] = reflects
         return self._reflects[key]
 
     def _variable_reflects(self, name, directive, depth):
