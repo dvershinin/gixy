@@ -319,6 +319,8 @@ Get real-time NGINX security analysis directly in your editor!
 
 **[Install from VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=getpagespeed.gixy)**
 
+**[Install from Open VSX](https://open-vsx.org/extension/getpagespeed/gixy)** (Cursor, VSCodium, Windsurf)
+
 Or via command line:
 
 ```bash

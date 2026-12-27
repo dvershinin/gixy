@@ -32,6 +32,8 @@ description: "Используйте Gixy прямо в вашей IDE с рас
 code --install-extension getpagespeed.gixy
 ```
 
+Или установите напрямую из [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=getpagespeed.gixy). Для Cursor, VSCodium и Windsurf используйте [Open VSX](https://open-vsx.org/extension/getpagespeed/gixy).
+
 ### Требования
 
 Для работы расширения требуется установленный Gixy:

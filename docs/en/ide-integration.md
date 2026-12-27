@@ -66,6 +66,8 @@ Or install from the command line:
 code --install-extension getpagespeed.gixy
 ```
 
+Or install directly from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=getpagespeed.gixy). For Cursor, VSCodium and Windsurf, use [Open VSX](https://open-vsx.org/extension/getpagespeed/gixy).
+
 ### Requirements
 
 The extension requires Gixy to be installed:
